@@ -1,0 +1,2 @@
+oc project openshift-sriov-network-operator
+oc get installplan,csv,po

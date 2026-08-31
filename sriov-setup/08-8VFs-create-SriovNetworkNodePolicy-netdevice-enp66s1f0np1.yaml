@@ -1,0 +1,16 @@
+apiVersion: sriovnetwork.openshift.io/v1
+kind: SriovNetworkNodePolicy
+metadata:
+  name: sriov-config-netdevice-enp66s0f1np1
+  namespace: openshift-sriov-network-operator 
+spec:
+  resourceName: sriov_netdevice_enp66s0f1np1
+  nodeSelector:
+    feature.node.kubernetes.io/network-sriov.capable: "true" 
+  priority: 10
+  needVhostNet: true 
+  numVfs: 8
+  nicSelector: 
+    pfNames: ["enp66s0f1np1#0-7"] 
+  deviceType: netdevice 
+  isRdma: true

@@ -1,0 +1,2 @@
+oc get sriovnetworknodestates -n openshift-sriov-network-operator
+oc get sriovnetworknodestates -n openshift-sriov-network-operator -o yaml

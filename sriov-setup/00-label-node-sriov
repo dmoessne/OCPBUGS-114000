@@ -1,0 +1,1 @@
+oc label node sno.sno-csa.coe.muc.redhat.com feature.node.kubernetes.io/network-sriov.capable="true"
