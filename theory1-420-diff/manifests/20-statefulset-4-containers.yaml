@@ -1,0 +1,129 @@
+# 4 containers, 2 pairs on 2 DIFFERENT policies/pools -- the "diff" counterpart
+# to ../theory1/manifests/20-statefulset.yaml (which used ONE shared pool for
+# all 4 containers).
+#
+# ctr-net-a, ctr-net-c -> net-a, net-c -> pool A (sriov_netdevice_enp66s0f0np0, 32 VFs)
+# ctr-net-b, ctr-net-d -> net-b, net-d -> pool B (sriov_netdevice_enp66s0f1np1, 32 VFs)
+#
+# Within each pair the original same-pool multus-cni sort-order VF-swap
+# mechanism is still testable (ctr-net-a can swap with ctr-net-c, ctr-net-b
+# can swap with ctr-net-d), against Nokia's two real, independent 32-VF
+# policies/PFs instead of the single synthetic pool used in ../theory1.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sriov-420-diff-test-4-containers
+  namespace: sriov-420-diff-poc
+spec:
+  serviceName: sriov-420-diff-test-4-containers
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sriov-420-diff-test-4-containers
+  template:
+    metadata:
+      labels:
+        app: sriov-420-diff-test-4-containers
+      annotations:
+        k8s.v1.cni.cncf.io/networks: |
+          [
+            {"name": "net-a", "interface": "net-a"},
+            {"name": "net-b", "interface": "net-b"},
+            {"name": "net-c", "interface": "net-c"},
+            {"name": "net-d", "interface": "net-d"}
+          ]
+    spec:
+      serviceAccountName: pod-inspector
+      containers:
+      - name: ctr-net-a
+        image: quay.io/dmoessne/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-a"
+        - name: TARGET_IFACE
+          value: "net-a"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+      - name: ctr-net-b
+        image: quay.io/dmoessne/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-b"
+        - name: TARGET_IFACE
+          value: "net-b"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F1NP1"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f1np1: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f1np1: "1"
+      - name: ctr-net-c
+        image: quay.io/dmoessne/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-c"
+        - name: TARGET_IFACE
+          value: "net-c"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+      - name: ctr-net-d
+        image: quay.io/dmoessne/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-d"
+        - name: TARGET_IFACE
+          value: "net-d"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F1NP1"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f1np1: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f1np1: "1"

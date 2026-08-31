@@ -1,0 +1,83 @@
+# 2 containers x 2 NADs (net-a, net-b) against the single shared resourceName
+# sriov_netdevice_enp66s0f0np0 -- this is the exact N=2 layout Nokia's
+# po-uprt-0 case has (as opposed to the widened 4-way STS in
+# 20-statefulset.yaml, which was built to raise the odds of seeing a
+# mismatch on any given restart). With only 2 attachments, a wrong pairing
+# can only ever be the one possible outcome: net-a/net-b swapped -- so this
+# is a straight 50/50 coin flip each restart, matching the customer's
+# "usually works by the 3rd or 4th restart" behavior.
+#
+# Reuses the existing namespace/serviceaccount/role/rolebinding and the
+# net-a/net-b NADs already created for the 4-container STS -- no new
+# manifests needed for those, they're namespace-scoped and NADs can be
+# referenced by more than one StatefulSet/pod.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sriov-mismatch-test-2-containers
+  namespace: sriov-mismatch-poc
+spec:
+  serviceName: sriov-mismatch-test-2-containers
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sriov-mismatch-test-2-containers
+  template:
+    metadata:
+      labels:
+        app: sriov-mismatch-test-2-containers
+      annotations:
+        k8s.v1.cni.cncf.io/networks: |
+          [
+            {"name": "net-a", "interface": "net-a"},
+            {"name": "net-b", "interface": "net-b"}
+          ]
+    spec:
+      serviceAccountName: pod-inspector
+      containers:
+      - name: ctr-net-a
+        image: quay.io/dmoessne/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-a"
+        - name: TARGET_IFACE
+          value: "net-a"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+      - name: ctr-net-b
+        image: quay.io/dmoessne/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-b"
+        - name: TARGET_IFACE
+          value: "net-b"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"

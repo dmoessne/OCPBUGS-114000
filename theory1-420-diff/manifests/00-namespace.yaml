@@ -1,0 +1,13 @@
+# Namespace for the "diff-policy" counterpart PoC (case 04522659, "theory1-420-diff").
+# Unlike theory1 (all containers share ONE resourceName/pool, to test the
+# multus-cni sort-order VF-swap bug), this variant deliberately uses Nokia's
+# ACTUAL two real SriovNetworkNodePolicies (enp66s0f0np0 / 32 VFs and
+# enp66s0f1np1 / 3 VFs) so containers can be split across two DIFFERENT
+# pools/PFs -- mirroring the real po-uprt-0 layout seen in the
+# "notWorking"/NUMA-suspect environment (ctr-l2rt on one PF, ctr-l1hi on a
+# different PF), on a 4.20 cluster where the inf3 same-pool reproducer ran
+# clean for 1200+ restarts.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sriov-420-diff-poc

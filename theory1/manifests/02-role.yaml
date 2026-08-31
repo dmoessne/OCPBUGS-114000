@@ -1,0 +1,13 @@
+# Only permission needed: each test container reads its OWN pod object at
+# runtime to fetch the live k8s.v1.cni.cncf.io/network-status annotation
+# (the ground truth of which VF Multus actually attached to which interface
+# name), so it can compare that against its own PCIDEVICE_* env var.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-inspector-role
+  namespace: sriov-mismatch-poc
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list"]

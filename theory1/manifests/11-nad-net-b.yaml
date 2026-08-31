@@ -1,0 +1,9 @@
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: net-b
+  namespace: sriov-mismatch-poc
+  annotations:
+    k8s.v1.cni.cncf.io/resourceName: openshift.io/sriov_netdevice_enp66s0f0np0
+spec:
+  config: '{ "type": "sriov", "cniVersion": "0.3.0", "trust": "on" }'

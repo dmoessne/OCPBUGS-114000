@@ -1,0 +1,125 @@
+# 4 containers x 4 NADs, all against the single shared resourceName
+# sriov_netdevice_enp66s0f0np0 -- deliberately mirrors the real
+# po-uprt-0 layout (N containers each with their own resource request,
+# N NADs sharing that same resourceName) but widened from 2-way to 4-way
+# to raise the odds of observing a mismatch on any given restart from a
+# 50/50 coin flip to (if the pairing is an effectively random permutation)
+# ~96% chance of at least one wrong pairing among the four.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sriov-mismatch-test
+  namespace: sriov-mismatch-poc
+spec:
+  serviceName: sriov-mismatch-test
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sriov-mismatch-test
+  template:
+    metadata:
+      labels:
+        app: sriov-mismatch-test
+      annotations:
+        k8s.v1.cni.cncf.io/networks: |
+          [
+            {"name": "net-a", "interface": "net-a"},
+            {"name": "net-b", "interface": "net-b"},
+            {"name": "net-c", "interface": "net-c"},
+            {"name": "net-d", "interface": "net-d"}
+          ]
+    spec:
+      serviceAccountName: pod-inspector
+      containers:
+      - name: ctr-net-a
+        image: <your-registry>/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-a"
+        - name: TARGET_IFACE
+          value: "net-a"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+      - name: ctr-net-b
+        image: <your-registry>/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-b"
+        - name: TARGET_IFACE
+          value: "net-b"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+      - name: ctr-net-c
+        image: <your-registry>/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-c"
+        - name: TARGET_IFACE
+          value: "net-c"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+      - name: ctr-net-d
+        image: <your-registry>/sriov-mismatch-poc:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CTR_NAME
+          value: "ctr-net-d"
+        - name: TARGET_IFACE
+          value: "net-d"
+        - name: PCI_ENV_VAR
+          value: "PCIDEVICE_OPENSHIFT_IO_SRIOV_NETDEVICE_ENP66S0F0NP0"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"
+          limits:
+            openshift.io/sriov_netdevice_enp66s0f0np0: "1"

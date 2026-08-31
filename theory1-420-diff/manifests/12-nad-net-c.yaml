@@ -1,0 +1,13 @@
+# Second attachment against Pool A (same resourceName as net-a) -- used only
+# by the 4-container StatefulSet, so ctr-net-a/ctr-net-c share pool A and can
+# still test the original same-pool VF-swap mechanism, but now against
+# Nokia's real 32-VF pool instead of the synthetic pool used in ../theory1.
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: net-c
+  namespace: sriov-420-diff-poc
+  annotations:
+    k8s.v1.cni.cncf.io/resourceName: openshift.io/sriov_netdevice_enp66s0f0np0
+spec:
+  config: '{ "type": "sriov", "cniVersion": "0.3.0", "trust": "on" }'

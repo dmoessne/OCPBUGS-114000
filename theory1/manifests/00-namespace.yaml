@@ -1,0 +1,7 @@
+# Namespace for the SR-IOV VF/NAD pairing-ambiguity proof-of-concept
+# (case 04522659, "theory1": one SriovNetworkNodePolicy resourceName shared
+# by multiple NADs + multiple containers requesting it independently).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sriov-mismatch-poc
